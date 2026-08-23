@@ -233,7 +233,19 @@
     ['personal', 'מספר טלפון אישי (המספר לא יפורסם באתר):']
   ];
 
-  /* build one card's txt from a record {name, age, ...}; null when no name.
+  /* normalize an Israeli phone for DISPLAY & copy: +972/972/00 prefixes -> 0,
+   digits only, mobiles shown as 0XX-XXXXXXX. Only cells that ARE a single
+   phone (no letters/text around it) are rewritten; anything else passes
+   through untouched so we never mangle unusual input. */
+function displayPhone(v) {
+  var s = String(v == null ? '' : v).trim();
+  if (!s || !/^(\+|00)?[\d\s\-().\/]+$/.test(s)) return s;
+  var d = normPhone(s);
+  if (!/^0\d{8,9}$/.test(d)) return s;
+  return d.length === 10 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+}
+
+/* build one card's txt from a record {name, age, ...}; null when no name.
      Field names are wrapped in *asterisks* — bold in WhatsApp/Telegram/
      most chat apps — the display layer turns them into <b> for the screen */
   function buildCard(rec) {
@@ -245,7 +257,10 @@
       .filter(Boolean);
     if (inline.length) sections.push(inline.join('\n'));
     BLOCK_FIELDS.forEach(function (f) {
+      // both phone fields are normalized (+972/972/00 -> 05) — the card text
+      // IS what gets copied/shared, so this covers display AND copy at once
       var v = clean(rec[f[0]]);
+      if ((f[0] === 'phone' || f[0] === 'personal') && v) v = displayPhone(v);
       // the form has one combined "מה אני מחפש+ טווח גילאים" column; a
       // separate agerange column (old sheets) is appended to the same block
       if (f[0] === 'looking' && v && clean(rec.agerange)) v += '\n' + clean(rec.agerange);
@@ -271,8 +286,9 @@
   function exportAllText(cards) { return cards.map(cardWithImages).join('\n\n\n'); }
 
   /* ===== referee stats ===== */
-  /* normalize a phone for KEYING only (display stays as typed): strip all
-     formatting, convert a leading 972/+972/00 to 0 */
+  /* normalize a phone for KEYING and DISPLAY/COPY: strip all formatting,
+     convert a leading 972/+972/00 to 0 (referee lists & the roulette winner
+     modal show/copy this normalized form) */
   function normPhone(v) {
     var d = String(v == null ? '' : v).replace(/\D+/g, '');
     if (d.indexOf('00') === 0) d = d.slice(2);
@@ -291,7 +307,7 @@
     cards.forEach(function (c, i) {
       if (!c.ref || !c.ref.phone) return;
       var p = normPhone(c.ref.phone);
-      if (!byPhone[p]) { byPhone[p] = { name: c.ref.name || '', phones: {}, count: 0, display: c.ref.phone }; order.push(p); }
+      if (!byPhone[p]) { byPhone[p] = { name: c.ref.name || '', phones: {}, count: 0, display: displayPhone(c.ref.phone) }; order.push(p); }
       var r = byPhone[p];
       if (!r.name && c.ref.name) r.name = c.ref.name;
       var key = normPhone(c.personal) || normPhone(c.phone) || '__row' + i; // cards without any phone count individually
@@ -500,6 +516,7 @@
     decodedParam: decodedParam,
     buildShareText: buildShareText,
     normPhone: normPhone,
+    displayPhone: displayPhone,
     copyText: copyText,
     showToast: showToast,
     SAMPLE_CSV: SAMPLE_CSV

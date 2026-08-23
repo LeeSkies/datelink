@@ -290,13 +290,32 @@ setTimeout(() => { console.error('TIMEOUT after 90s'); process.exit(1); }, 90000
   check('fresh load starts at 1', await evalJs(`document.getElementById('counter').textContent`) === '1 / 3');
 
   console.log('STEP: search & filter');
-  // unit: phone normalization (keys only — display stays as typed)
+  // unit: phone normalization (referee KEYS only — referee display stays as typed;
+  // CARD phones are fully normalized via Tools.displayPhone, see below)
   check('norm strips dashes/spaces', await evalJs(`Tools.normPhone('050-333 4166')`) === '0503334166');
   check('norm +972 prefix', await evalJs(`Tools.normPhone('+972-50-333-4166')`) === '0503334166');
   check('norm bare 972 prefix', await evalJs(`Tools.normPhone('972503334166')`) === '0503334166');
   check('norm 00 prefix', await evalJs(`Tools.normPhone('00972503334166')`) === '0503334166');
   check('norm leaves plain number', await evalJs(`Tools.normPhone('0503334166')`) === '0503334166');
   check('norm empty', await evalJs(`Tools.normPhone('')`) === '');
+  // unit: phone normalization for DISPLAY/copy (+972/972/00 -> 05)
+  check('disp 972 -> 05', await evalJs(`Tools.displayPhone('972503334166')`) === '050-3334166');
+  check('disp +972 -> 05', await evalJs(`Tools.displayPhone('+972-50-333-4166')`) === '050-3334166');
+  check('disp 00 -> 05', await evalJs(`Tools.displayPhone('00972503334166')`) === '050-3334166');
+  check('disp keeps 05 formatting canonical', await evalJs(`Tools.displayPhone('050 333 4166')`) === '050-3334166');
+  check('disp leaves landline as digits', await evalJs(`Tools.displayPhone('02-1234567')`) === '021234567');
+  check('disp untouched when not a single number', await evalJs(`Tools.displayPhone('או כאן 050-1234567')`) === 'או כאן 050-1234567');
+  check('disp empty', await evalJs(`Tools.displayPhone('')`) === '');
+  check('card contact phone normalized in text', await evalJs(`(() => { const t = Tools.buildCard({ name: 'א', phone: '+972501234567' }); return t.indexOf('972') === -1 && t.includes('050-1234567'); })()`));
+  check('card personal phone normalized in text', await evalJs(`Tools.buildCard({ name: 'א', personal: '972532222222' }).includes('053-2222222')`));
+  check('copy path uses same normalized card text', await evalJs(`Tools.cardText({ text: Tools.buildCard({ name: 'א', phone: '972501111111' }) }).indexOf('972')`) === -1);
+
+  const intlCsv = [
+    'שם + שם משפחה:,מספר פלאפון לברורים ויצירת קשר:,מספר פלאפון אישי שלך: (לא יפורסם )',
+    'ישראל,+972-50-1234567,972522222222'
+  ].join('\n');
+  const intlCard = await evalJs(`Tools.parseAll(${JSON.stringify(intlCsv)}).cards[0].text`);
+  check('parsed card has no 972 left', intlCard.indexOf('972') === -1 && intlCard.indexOf('050-1234567') !== -1 && intlCard.indexOf('052-2222222') !== -1);
   // formatted variants of the same number collapse into one key
   const fmtCsv = [
     'שם + שם משפחה:,גיל:,מה אני מחפש+ טווח גילאים:,מספר פלאפון לברורים ויצירת קשר:,מספר פלאפון אישי שלך: (לא יפורסם ),צירוף תמונה עדכנית:,הגעתי דרך:,שם מלא:,מספר פלאפון:,חותמת זמן',
@@ -306,6 +325,13 @@ setTimeout(() => { console.error('TIMEOUT after 90s'); process.exit(1); }, 90000
   ].join('\n');
   check('formatted ref variants = one referee', await evalJs(`Tools.refereeStats(Tools.parseAll(${JSON.stringify(fmtCsv)}).cards).length`) === 1);
   check('first display phone kept', await evalJs(`Tools.refereeStats(Tools.parseAll(${JSON.stringify(fmtCsv)}).cards)[0].phone`) === '050-9');
+  // referee DISPLAY phone is normalized too (list + roulette winner copy)
+  const intlRefCsv = [
+    'שם + שם משפחה:,גיל:,מה אני מחפש+ טווח גילאים:,מספר פלאפון לברורים ויצירת קשר:,מספר פלאפון אישי שלך: (לא יפורסם ),צירוף תמונה עדכנית:,הגעתי דרך:,שם מלא:,מספר פלאפון:,חותמת זמן',
+    'אבי,25,בחורה רצינית,050-1,050-2,,קבוצה,מיכל,+972-50-9876543,2026-01-01 10:00:00'
+  ].join('\n');
+  check('ref display phone normalized to 05', await evalJs(`Tools.refereeStats(Tools.parseAll(${JSON.stringify(intlRefCsv)}).cards)[0].phone`) === '050-9876543');
+  check('normalized ref phone reaches the wheel payload', await evalJs(`(() => { const g = Tools.filterRefereeGroups(Tools.parseAll(${JSON.stringify(intlRefCsv)}).cards, 1); return g.length === 1 && g[0].phone === '050-9876543'; })()`));
   check('formatted personal variants collapse into one card', await evalJs(`Tools.refereeStats(Tools.parseAll(${JSON.stringify(fmtCsv)}).cards)[0].count`) === 2);
   // unit: referee stats + dedup by personal number
   check('sample refs extracted', await evalJs(`JSON.stringify(Tools.parseAll(Tools.SAMPLE_CSV).cards[0].ref)`) === '{"name":"אבי ישראלי","phone":"050-3333333"}');
