@@ -345,6 +345,136 @@
   }
   .modal-overlay.show .modal{ transform: scale(1) translateY(0); }
 
+  /* ---------- Link parser modal ---------- */
+  .parser-modal{
+    width:min(680px, 92vw);
+    max-height:min(760px, 88vh);
+    overflow:auto;
+    padding:28px 30px 24px;
+    text-align:right;
+  }
+  .parser-modal h2{
+    margin:0 0 6px;
+    font-family:'Frank Ruhl Libre', serif;
+    font-size:28px;
+    color:var(--mauve);
+  }
+  .parser-help{
+    margin:0 0 18px;
+    color:var(--mauve-soft);
+    font-size:14px;
+  }
+  .parser-tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:14px;
+    border-bottom:1px solid rgba(217,175,110,.35);
+  }
+  .parser-tab{
+    border-radius:12px 12px 0 0;
+    color:var(--mauve);
+    background:transparent;
+    padding:9px 16px;
+  }
+  .parser-tab.active{
+    color:#fff;
+    background:linear-gradient(135deg, var(--rose-deep), var(--gold-deep));
+  }
+  .parser-panel[hidden]{ display:none; }
+  #linkInput{
+    display:block;
+    width:100%;
+    min-height:150px;
+    resize:vertical;
+    border:1px solid rgba(217,175,110,.55);
+    border-radius:14px;
+    padding:13px 15px;
+    color:var(--mauve);
+    background:rgba(255,255,255,.8);
+    font:14px/1.55 Assistant, sans-serif;
+    direction:ltr;
+    text-align:left;
+  }
+  #linkInput:focus{ outline:3px solid rgba(95,180,210,.35); border-color:var(--azure-deep); }
+  .parser-actions{
+    display:flex;
+    justify-content:flex-start;
+    gap:9px;
+    margin-top:14px;
+  }
+  .parser-actions button,
+  .history-add-all{
+    color:#fff;
+    background:linear-gradient(135deg, var(--rose-deep), var(--gold-deep));
+    box-shadow:0 8px 18px -10px var(--shadow-rose);
+  }
+  .parser-actions .secondary{
+    color:var(--mauve);
+    background:var(--cream-deep);
+    box-shadow:none;
+  }
+  .parser-result{
+    margin-top:16px;
+    padding:12px 14px;
+    border-radius:13px;
+    background:rgba(251,235,228,.72);
+    font-size:14px;
+    line-height:1.55;
+  }
+  .parser-result:empty{ display:none; }
+  .parser-result .result-ok{ color:#46734d; }
+  .parser-result .result-fail{ color:#9a475d; }
+  .history-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:12px;
+  }
+  .history-count{ color:var(--mauve-soft); font-size:14px; }
+  .history-list{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    max-height:430px;
+    overflow:auto;
+  }
+  .history-empty{
+    padding:24px 12px;
+    color:var(--mauve-soft);
+    text-align:center;
+  }
+  .history-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 12px;
+    border-radius:11px;
+    background:rgba(255,255,255,.72);
+    border:1px solid rgba(217,175,110,.23);
+  }
+  .history-row .history-name{ font-weight:700; }
+  .history-row .history-phone{ direction:ltr; unicode-bidi:plaintext; color:var(--gold-deep); }
+  .parser-close{
+    position:absolute;
+    top:13px;
+    left:15px;
+    width:34px;
+    height:34px;
+    padding:0;
+    border-radius:50%;
+    color:var(--mauve);
+    background:var(--cream-deep);
+    font-size:22px;
+    line-height:1;
+  }
+  @media(max-width:520px){
+    .parser-modal{ padding:25px 18px 18px; }
+    .history-toolbar{ align-items:stretch; flex-direction:column; }
+    .history-row{ align-items:flex-start; flex-direction:column; gap:3px; }
+  }
+
   .modal .label{
     font-size:13px; letter-spacing:.14em; text-transform:uppercase;
     color:var(--gold-deep); font-weight:700; margin-bottom:10px;
@@ -499,12 +629,41 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="parserOverlay" aria-hidden="true">
+  <div class="modal parser-modal" role="dialog" aria-modal="true" aria-labelledby="parserTitle">
+    <button class="parser-close" id="parserClose" type="button" aria-label="סגירה">×</button>
+    <h2 id="parserTitle">הוספת קישורים לגלגל</h2>
+    <p class="parser-help">אפשר להדביק קישורים עם פסיקים, רווחים, או בלי מפריד.</p>
+    <div class="parser-tabs" role="tablist" aria-label="ניהול שמות">
+      <button class="parser-tab active" id="addTab" type="button" role="tab" aria-selected="true">הוספה</button>
+      <button class="parser-tab" id="historyTab" type="button" role="tab" aria-selected="false">היסטוריה</button>
+    </div>
+    <section class="parser-panel" id="addPanel" role="tabpanel">
+      <textarea id="linkInput" dir="ltr" placeholder="https://.../sh?n=...&n=..."></textarea>
+      <div class="parser-actions">
+        <button id="addLinks" type="button">הוספה</button>
+        <button class="secondary" id="cancelParser" type="button">ביטול</button>
+      </div>
+      <div class="parser-result" id="parserResult" aria-live="polite"></div>
+    </section>
+    <section class="parser-panel" id="historyPanel" role="tabpanel" hidden>
+      <div class="history-toolbar">
+        <span class="history-count" id="historyCount"></span>
+        <button class="history-add-all" id="addAllHistory" type="button">הוסף הכל</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+      <div class="parser-result" id="historyResult" aria-live="polite"></div>
+    </section>
+  </div>
+</div>
+
 <div id="confetti-layer"></div>
 
 <aside class="side-names" id="sideNames" hidden><div class="names-track" id="namesTrack"></div></aside>
 
 <footer><a href="../export/index.html">← חזרה לכרטיסים</a></footer>
 
+<script src="../app.js"></script>
 <script>
 (function(){
   "use strict";
@@ -532,6 +691,8 @@
 
   // ---------------- State ----------------
   const qs = new URLSearchParams(location.search);
+  const HISTORY_KEY = 'datelink-roulette-history';
+  const tools = window.Tools || {};
   let names = [];
   try {
     // names travel via localStorage (shared across the file:// pages in Firefox);
@@ -570,11 +731,39 @@
   let currentRotation = 0;
   let spinning = false;
 
+  let historyEntries = [];
+  try {
+    const savedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    if (Array.isArray(savedHistory)) historyEntries = savedHistory.map(normEntry).filter(x => x.name && phoneKey(x.phone));
+  } catch (e) {}
+
   /* entries may arrive as plain strings (older storage/direct opens) or as
      {name, phone} objects (the export page overlay) — normalize once here */
   function normEntry(x){
     if (x && typeof x === 'object') return { name: String(x.name || ''), phone: String(x.phone || '') };
     return { name: String(x || ''), phone: '' };
+  }
+
+  function phoneKey(phone){
+    const raw = String(phone || '').trim();
+    if (tools.normPhone) return tools.normPhone(raw);
+    return raw.replace(/\D/g, '');
+  }
+
+  function displayPhone(phone){
+    if (tools.displayPhone) return tools.displayPhone(phone);
+    return String(phone || '').trim();
+  }
+
+  function saveHistory(){
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyEntries)); } catch (e) {}
+  }
+
+  function upsertHistory(entry){
+    const key = phoneKey(entry.phone);
+    if (!key || historyEntries.some(x => phoneKey(x.phone) === key)) return;
+    historyEntries.push({ name: entry.name, phone: entry.phone });
+    saveHistory();
   }
 
   function setNames(arr){
@@ -583,6 +772,166 @@
     updateCount();
     if (SIDE_NAMES_VISIBLE) renderSideNames();
   }
+
+  // ---------------- Share-link parser and history ----------------
+  const parserOverlay = document.getElementById('parserOverlay');
+  const parserClose = document.getElementById('parserClose');
+  const linkInput = document.getElementById('linkInput');
+  const parserResult = document.getElementById('parserResult');
+  const historyResult = document.getElementById('historyResult');
+  const addTab = document.getElementById('addTab');
+  const historyTab = document.getElementById('historyTab');
+  const addPanel = document.getElementById('addPanel');
+  const historyPanel = document.getElementById('historyPanel');
+  const historyList = document.getElementById('historyList');
+  const historyCount = document.getElementById('historyCount');
+  const addAllHistory = document.getElementById('addAllHistory');
+
+  function clearResult(el){ el.innerHTML = ''; }
+
+  function showResult(el, added, failures){
+    const parts = [];
+    if (added) parts.push('<div class="result-ok">נוספו לגלגל: ' + added + '</div>');
+    failures.forEach(function (failure) {
+      parts.push('<div class="result-fail">נכשל: ' + escapeHtml(failure.input) + ' — ' + escapeHtml(failure.reason) + '</div>');
+    });
+    el.innerHTML = parts.join('');
+  }
+
+  function escapeHtml(value){
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch];
+    });
+  }
+
+  function shareProtocolStarts(text){
+    const starts = [];
+    const re = /(?:https?:\/\/|file:\/\/\/)/g;
+    let match;
+    while ((match = re.exec(text))) starts.push(match.index);
+    return starts;
+  }
+
+  function parseShareLinks(text){
+    const source = String(text || '').trim();
+    const parsed = [];
+    const failures = [];
+    const starts = shareProtocolStarts(source);
+    let cursor = 0;
+    starts.forEach(function (start, index) {
+      const prefix = source.slice(cursor, start).trim().replace(/^[,\s]+|[,\s]+$/g, '');
+      if (prefix) failures.push({ input: prefix, reason: 'טקסט שאינו קישור שיתוף' });
+      const nextStart = starts[index + 1];
+      const chunk = source.slice(start, nextStart == null ? source.length : nextStart)
+        .trim().replace(/[,\s]+$/, '');
+      try {
+        const url = new URL(chunk, location.href);
+        const path = url.pathname.replace(/\\/g, '/');
+        if (!/\/sh(?:\/b)?(?:\/index\.html)?$/.test(path)) throw new Error('הנתיב אינו קישור שיתוף');
+        const values = url.searchParams.getAll('n');
+        if (values.length !== 2) throw new Error('חסרים שם או מספר טלפון');
+        const name = tools.decodedParam ? tools.decodedParam(values[0].trim()) : values[0].trim();
+        const phone = tools.decodedParam ? tools.decodedParam(values[1].trim()) : values[1].trim();
+        if (name.length < 2) throw new Error('שם קצר מדי');
+        if (phoneKey(phone).replace(/\D/g, '').length < 9) throw new Error('מספר טלפון לא תקין');
+        parsed.push({ name: name, phone: displayPhone(phone) });
+      } catch (err) {
+        failures.push({ input: chunk, reason: err.message || 'קישור לא תקין' });
+      }
+      cursor = nextStart == null ? source.length : nextStart;
+    });
+    const trailing = source.slice(cursor).trim().replace(/^[,\s]+|[,\s]+$/g, '');
+    if (trailing) failures.push({ input: trailing, reason: 'טקסט שאינו קישור שיתוף' });
+    if (!starts.length && source) failures.push({ input: source, reason: 'לא נמצא קישור שיתוף תקין' });
+    return { parsed: parsed, failures: failures };
+  }
+
+  function addEntries(entries){
+    const added = [];
+    const failures = [];
+    const seen = new Set(names.map(function (entry) { return phoneKey(entry.phone); }));
+    entries.forEach(function (entry) {
+      const key = phoneKey(entry.phone);
+      if (!key || key.replace(/\D/g, '').length < 9) {
+        failures.push({ input: entry.name || entry.phone, reason: 'מספר טלפון לא תקין' });
+      } else if (seen.has(key)) {
+        failures.push({ input: entry.name + ' — ' + entry.phone, reason: 'כפילות לפי מספר טלפון' });
+      } else {
+        const normalized = { name: entry.name, phone: entry.phone };
+        names.push(normalized);
+        seen.add(key);
+        added.push(normalized);
+        upsertHistory(normalized);
+      }
+    });
+    if (added.length) setNames(names);
+    return { added: added, failures: failures };
+  }
+
+  function renderHistory(){
+    historyCount.textContent = historyEntries.length + ' זוגות שמורים';
+    addAllHistory.disabled = !historyEntries.length;
+    if (!historyEntries.length) {
+      historyList.innerHTML = '<div class="history-empty">אין עדיין שמות בהיסטוריה</div>';
+      return;
+    }
+    historyList.innerHTML = historyEntries.map(function (entry) {
+      return '<div class="history-row"><span class="history-name">' + escapeHtml(entry.name) + '</span><span class="history-phone">' + escapeHtml(displayPhone(entry.phone)) + '</span></div>';
+    }).join('');
+  }
+
+  function openParser(){
+    parserOverlay.classList.add('show');
+    parserOverlay.setAttribute('aria-hidden', 'false');
+    setParserTab('add');
+    clearResult(parserResult);
+    clearResult(historyResult);
+    renderHistory();
+    setTimeout(function(){ linkInput.focus(); }, 0);
+  }
+  function closeParser(){
+    parserOverlay.classList.remove('show');
+    parserOverlay.setAttribute('aria-hidden', 'true');
+  }
+  function setParserTab(tab){
+    const history = tab === 'history';
+    addTab.classList.toggle('active', !history);
+    historyTab.classList.toggle('active', history);
+    addTab.setAttribute('aria-selected', String(!history));
+    historyTab.setAttribute('aria-selected', String(history));
+    addPanel.hidden = history;
+    historyPanel.hidden = !history;
+    if (history) renderHistory();
+  }
+
+  document.getElementById('addLinks').onclick = function(){
+    clearResult(parserResult);
+    const result = parseShareLinks(linkInput.value);
+    const outcome = addEntries(result.parsed);
+    showResult(parserResult, outcome.added.length, result.failures.concat(outcome.failures));
+    renderHistory();
+    if (outcome.added.length) linkInput.value = '';
+  };
+  addAllHistory.onclick = function(){
+    clearResult(historyResult);
+    const outcome = addEntries(historyEntries);
+    showResult(historyResult, outcome.added.length, outcome.failures);
+    renderHistory();
+  };
+  addTab.onclick = function(){ setParserTab('add'); };
+  historyTab.onclick = function(){ setParserTab('history'); };
+  parserClose.onclick = closeParser;
+  document.getElementById('cancelParser').onclick = closeParser;
+  parserOverlay.onclick = function (event) { if (event.target === parserOverlay) closeParser(); };
+  document.addEventListener('keydown', function(event){
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+      if (!parserOverlay.classList.contains('show')) {
+        event.preventDefault();
+        openParser();
+      }
+    }
+    if (event.key === 'Escape' && parserOverlay.classList.contains('show')) closeParser();
+  });
 
   // ---------------- Side names list ----------------
   const sideNamesEl = document.getElementById('sideNames');
