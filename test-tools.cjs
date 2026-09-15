@@ -446,6 +446,13 @@ setTimeout(() => { console.error('TIMEOUT after 90s'); process.exit(1); }, 90000
   check('ambient drift present', await evalJs(`document.querySelectorAll('.drift').length`) > 0);
   check('spin enabled with 2 names', await evalJs(`!document.getElementById('spinBtn').disabled`));
   check('side names list hidden (flag off)', await evalJs(`document.getElementById('sideNames').hidden`));
+  check('logo is the parser opener', await evalJs(`(() => { const h = document.getElementById('hub'); return h && h.getAttribute('role') === 'button' && h.tabIndex === 0; })()`));
+  await evalJs(`document.getElementById('hub').click()`);
+  check('clicking logo opens parser', await evalJs(`document.getElementById('parserOverlay').classList.contains('show')`));
+  await evalJs(`document.getElementById('parserClose').click()`);
+  await evalJs(`document.getElementById('hub').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
+  check('keyboard activating logo opens parser', await evalJs(`document.getElementById('parserOverlay').classList.contains('show')`));
+  await evalJs(`document.getElementById('parserClose').click()`);
   await evalJs(`document.getElementById('spinBtn').click()`);
   await sleepMs(120);
   check('side list faded while rolling', await evalJs(`document.body.classList.contains('rolling')`));
