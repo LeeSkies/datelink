@@ -23,7 +23,7 @@ request().then(data => {
 });
 const messages = {
   saved:'נרשמת בהצלחה! חזרי לכאן לאחר סגירת ההרשמה והזיני את מספר הטלפון שלך לבדיקת השיבוץ.',
-  duplicate:'כבר נרשמת עם מספר זה. תוכלי לבדוק את השיבוץ לאחר סגירת ההרשמה.',
+  duplicate:'המספר כבר רשום',
   missing:'לא נמצאה הרשמה למספר הזה. בדקי שהמספר נכון.',
   pending:'נרשמת בהצלחה. השיבוץ עדיין לא מוכן.',
   invalid:'בדקי את הפרטים. יש להזין מספר נייד ישראלי תקין.',
@@ -40,7 +40,8 @@ for (const form of document.forms) {
     body.set('action',form.id);
     button.disabled = true;
     for (const input of form.querySelectorAll('input')) input.readOnly = true;
-    output.textContent = 'רק רגע…';
+    output.textContent = '';
+    button.setAttribute('aria-busy', 'true');
     try {
       const data = await request(body);
       if (data.status === 'closed') return showRegistration(false);
@@ -52,6 +53,7 @@ for (const form of document.forms) {
       output.textContent = messages.error;
     } finally {
       button.disabled = false;
+      button.removeAttribute('aria-busy');
       for (const input of form.querySelectorAll('input')) input.readOnly = false;
     }
   };
