@@ -3,9 +3,9 @@ const statusUrl = 'https://script.google.com/macros/s/AKfycbw-k6oApS82m7ktpQAmk8
 const panel = document.querySelector('[role=status]');
 const registration = document.querySelector('#register');
 function showRegistration(open) {
-  panel.hidden = open;
+  panel.hidden = true;
+  document.querySelector('#lookup').hidden = open;
   registration.hidden = !open;
-  panel.textContent = 'ההרשמה נסגרה';
 }
 async function request(body) {
   const response = await fetch(statusUrl, {
@@ -23,7 +23,7 @@ request().then(data => {
 });
 const messages = {
   saved:'נרשמת בהצלחה! חזרי לכאן לאחר סגירת ההרשמה והזיני את מספר הטלפון שלך לבדיקת השיבוץ.',
-  duplicate:'כבר נרשמת עם מספר זה. תוכלי לבדוק את השיבוץ למטה.',
+  duplicate:'כבר נרשמת עם מספר זה. תוכלי לבדוק את השיבוץ לאחר סגירת ההרשמה.',
   missing:'לא נמצאה הרשמה למספר הזה. בדקי שהמספר נכון.',
   pending:'נרשמת בהצלחה. השיבוץ עדיין לא מוכן.',
   invalid:'בדקי את הפרטים. יש להזין מספר נייד ישראלי תקין.',
