@@ -23,17 +23,17 @@
       .btn:disabled{opacity:.65}
       .brand h1{font-size:clamp(19px,3vw,27px);text-wrap:balance;line-height:1.45}
       .stage{position:relative;max-width:min(580px,68vw);margin:auto}
-      .girl{position:absolute;top:50%;transform:translateY(-50%);width:min(26%,15vw);pointer-events:none}
-      .left{right:100%}.right{left:100%;transform:translateY(-50%) scaleX(-1)}
+      .girl{position:absolute;top:50%;transform:translateY(-50%);width:min(34%,14vw);aspect-ratio:1;background:url(portraits.png) left center/auto 100% no-repeat;pointer-events:none}
+      .left{right:102%}.right{left:102%;background-position:right center}
       [role=status]{display:grid;justify-items:center;gap:16px}
       .spinner{width:34px;height:34px;border:3px solid #dbe6ef;border-top-color:var(--accent-dark);border-radius:50%;animation:spin .8s linear infinite}
       @keyframes spin{to{transform:rotate(360deg)}}
-      @media(max-width:640px){.stage{max-width:none;margin-top:96px}.girl{top:auto;bottom:100%;width:65px;transform:none}.left{right:auto;left:0}.right{left:auto;right:0;transform:scaleX(-1)}.brand{margin-bottom:0}.panel{padding:20px}.wrap{padding-top:16px}}
+      @media(max-width:640px){.stage{max-width:none;margin-top:96px}.girl{top:auto;bottom:100%;width:88px;transform:none}.left{right:auto;left:0}.right{left:auto;right:0}.brand{margin-bottom:0}.panel{padding:20px}.wrap{padding-top:16px}}
     </style>
     <div class="stage">
-    <img class="girl left" alt="" src="girl.svg">
-    <img class="girl right" alt="" src="girl.svg">
-    <section class="panel" role="status"><span class="spinner" aria-hidden="true"></span>בודקות אם ההרשמה פתוחה…</section>
+    <span class="girl left" aria-hidden="true"></span>
+    <span class="girl right" aria-hidden="true"></span>
+    <section class="panel" role="status"><span class="spinner" aria-hidden="true"></span>טוען את הדף…</section>
     <form id="register" hidden class="panel" method="post">
       <h2>הרשמה לתפילה</h2>
       <label class="field">שמך הפרטי לתפילה
