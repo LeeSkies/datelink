@@ -19,6 +19,7 @@ async function request(body) {
 request().then(data => {
   if (!reveal.hidden || !invite.hidden) return;
   if (typeof data.open !== 'boolean') throw Error();
+  groupLink = validateGroupLink(data.whatsapp);
   showRegistration(data.open, data.visible === true);
 }).catch(() => {
   panel.textContent = 'לא ניתן לבדוק את מצב ההרשמה. נסי לרענן את הדף.';
@@ -34,11 +35,10 @@ const messages = {
 const invite = document.querySelector(".group-invite");
 const invitationText = invite.querySelector('p').textContent;
 const correctPhone = document.querySelector("#correct-phone");
-async function loadGroupLink() {
+let groupLink;
+function validateGroupLink(value) {
   try {
-    const response = await fetch('whatsapp.txt', {cache:'no-store', signal:AbortSignal.timeout(5000)});
-    if (!response.ok) return null;
-    const url = new URL((await response.text()).trim());
+    const url = new URL(value);
     if (url.origin === 'https://chat.whatsapp.com' && !url.username && !url.password &&
         /^\/[A-Za-z0-9_-]+\/?$/.test(url.pathname)) return url.href;
   } catch {
@@ -134,10 +134,9 @@ for (const form of document.forms) {
     output.textContent = '';
     button.setAttribute('aria-busy', 'true');
     try {
-      const groupLink = form === registration && loadGroupLink();
       const data = await request(body);
       if (data.status === "closed" || data.status === "hidden") return location.reload();
-      if (data.status === 'saved' || data.status === 'duplicate') return await showInvite(data.status, await groupLink);
+      if (data.status === 'saved' || data.status === 'duplicate') return await showInvite(data.status, groupLink);
       if (data.status === 'matched') return showMatch(form, data.names);
       output.textContent = messages[data.status] || messages.error;
     } catch {
