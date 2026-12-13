@@ -16,20 +16,39 @@
       <h1>מתפללות זו על זו</h1>
       <p class="sub">כל אחת תקבל שם של משתתפת לתפילה, ושתיכן תתפללו זו על זו.</p>
     </header>
-    <section class="panel" role="status">ההרשמה נסגרה</section>
-    <form hidden style="display:none" class="panel" aria-label="הרשמה לתפילה" onsubmit="return false">
+    <style>
+      [hidden]{display:none!important}
+      .panel{margin-bottom:16px}
+      output{display:block;white-space:pre-line;line-height:1.6;font-weight:500}
+      output:not(:empty){margin-top:16px}
+      .btn:disabled{opacity:.65}
+    </style>
+    <section class="panel" role="status">בודקות אם ההרשמה פתוחה…</section>
+    <form id="register" hidden class="panel" method="post">
+      <h2>הרשמה לתפילה</h2>
       <label class="field">שמך הפרטי לתפילה
-        <input type="text" name="Name" autocomplete="given-name" placeholder="לדוגמה, שרה" required>
+        <input name="name" maxlength="60" autocomplete="given-name" required>
       </label>
       <label class="field">שם אמך
-        <input type="text" name="Name of Mother" autocomplete="off" placeholder="לדוגמה, רחל" required>
+        <input name="mother" maxlength="60" autocomplete="off" required>
       </label>
-      <p>תצוגה מקדימה בלבד. הפרטים לא יישמרו.</p>
-      <div class="actions">
-        <button class="btn" type="submit" disabled style="opacity:.65;cursor:not-allowed">הצטרפות לתפילה</button>
-      </div>
+      <label class="field">מספר טלפון נייד
+        <input type="tel" name="phone" autocomplete="tel" dir="ltr" required>
+      </label>
+      <p>לאחר סגירת ההרשמה נחלק את המשתתפות לזוגות. אם מספר המשתתפות יהיה אי־זוגי, תהיה גם שלישייה.</p>
+      <p>שמך ושם אמך יוצגו לשותפות שלך לתפילה. כל מי שיודעת את מספר הטלפון שלך תוכל לראות את השיבוץ שלך.</p>
+      <div class="actions"><button class="btn">הצטרפות לתפילה</button></div>
+      <output></output>
+    </form>
+    <form id="lookup" class="panel" method="post">
+      <h2>כבר נרשמת?</h2>
+      <label class="field">הזיני את מספר הטלפון שאיתו נרשמת
+        <input type="tel" name="phone" autocomplete="tel" dir="ltr" required>
+      </label>
+      <div class="actions"><button class="btn">בדיקת השיבוץ שלי</button></div>
+      <output></output>
     </form>
   </main>
-  <script src="status.js"></script>
+  <script src="status.js?v=2"></script>
 </body>
 </html>
