@@ -47,8 +47,7 @@
       .ornament::before,.ornament::after{content:"";height:1px;width:56px;background:#e6b4c1}
       #names p{margin:0;font-size:clamp(28px,4vw,40px);font-weight:600;color:var(--accent-dark);line-height:1.35;text-wrap:balance}
       #names p+p{margin-top:14px}
-      #reveal .wish{margin:16px 0 24px;color:#81505d;font-size:17px}
-      #back{font:inherit;font-size:14px;color:var(--accent-dark);border:0;background:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:8px}
+      #back{margin-top:24px;font:inherit;font-size:14px;color:var(--accent-dark);border:0;background:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:8px}
       @media(prefers-reduced-motion:no-preference){
         #names{animation:appear .65s ease-out}
         @keyframes appear{from{opacity:0;transform:translateY(10px)}}
@@ -207,10 +206,9 @@ l0 10 5 4 c17 16 31 22 46 22 4 0 8 0 8 -1z m-102 -19 c10 -2 18 -6 21 -8 2
     <section id="reveal" class="panel" hidden aria-labelledby="reveal-title">
       <h2 id="reveal-title" tabindex="-1">השיבוץ שלך לתפילה</h2>
       <div class="ornament" aria-hidden="true">
-        <svg width="22" height="20" viewBox="0 0 24 22" fill="currentColor"><path d="M12 21C9 18 1 13 1 7C1 0 9-1 12 5C15-1 23 0 23 7C23 13 15 18 12 21Z"/></svg>
+        <svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><circle cx="11" cy="10" r="9" fill="currentColor"/></svg>
       </div>
       <div id="names"></div>
-      <p class="wish">שתתקבל תפילתך ברצון</p>
       <button type="button" id="back">חזרה לבדיקת השיבוץ</button>
     </section>
     </div>
