@@ -1,5 +1,5 @@
 // Set to the deployed prayer Apps Script /exec URL.
-const statusUrl = '';
+const statusUrl = 'https://script.google.com/macros/s/AKfycbw-k6oApS82m7ktpQAmk8AMOZuPOdbrKNrA35pD-2hWc4J53lAOt17YzDfENFjzn24_/exec';
 const panel = document.querySelector('[role=status]');
 const form = document.querySelector('form');
 async function checkRegistration() {
