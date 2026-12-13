@@ -17,6 +17,7 @@ async function request(body) {
   return response.json();
 }
 request().then(data => {
+  if (!reveal.hidden) return;
   if (typeof data.open !== 'boolean') throw Error();
   showRegistration(data.open, data.visible === true);
 }).catch(() => {
@@ -29,6 +30,26 @@ const messages = {
   pending:'נרשמת בהצלחה. השיבוץ עדיין לא מוכן.',
   invalid:'בדקי את הפרטים ונסי שוב.',
   error:'לא ניתן להשלים את הבקשה כרגע. נסי שוב בעוד רגע.'
+};
+const reveal = document.querySelector('#reveal');
+const names = document.querySelector('#names');
+function showMatch(form, partners) {
+  names.replaceChildren(...partners.map(name => {
+    const line = document.createElement('p');
+    line.textContent = name;
+    return line;
+  }));
+  form.reset();
+  form.hidden = true;
+  reveal.hidden = false;
+  document.querySelector('#reveal-title').focus();
+}
+document.querySelector('#back').onclick = () => {
+  names.replaceChildren();
+  reveal.hidden = true;
+  const lookup = document.querySelector('#lookup');
+  lookup.hidden = false;
+  lookup.elements.phone.focus();
 };
 for (const form of document.forms) {
   const output = form.querySelector('output');
@@ -71,9 +92,8 @@ for (const form of document.forms) {
       const data = await request(body);
       if (data.status === "closed" || data.status === "hidden") return location.reload();
       if (data.status === 'saved') form.reset();
-      output.textContent = data.status === 'matched'
-        ? 'השיבוץ שלך לתפילה\n' + data.names.join('\n')
-        : messages[data.status] || messages.error;
+      if (data.status === 'matched') return showMatch(form, data.names);
+      output.textContent = messages[data.status] || messages.error;
     } catch {
       output.textContent = messages.error;
     } finally {
