@@ -27,17 +27,41 @@ const messages = {
   duplicate:'המספר כבר רשום. תוכלי לבדוק את השיבוץ לאחר סגירת ההרשמה.',
   missing:'לא נמצאה הרשמה למספר הזה. בדקי שהמספר נכון.',
   pending:'נרשמת בהצלחה. השיבוץ עדיין לא מוכן.',
-  invalid:'בדקי את הפרטים. יש להזין מספר נייד ישראלי תקין.',
+  invalid:'בדקי את הפרטים ונסי שוב.',
   error:'לא ניתן להשלים את הבקשה כרגע. נסי שוב בעוד רגע.'
 };
 for (const form of document.forms) {
   const output = form.querySelector('output');
   const button = form.querySelector('button');
-  form.oninput = () => { output.textContent = ''; };
+  form.oninput = event => {
+    event.target.removeAttribute('aria-invalid');
+    output.textContent = '';
+  };
   form.onsubmit = async event => {
     event.preventDefault();
     if (button.disabled) return;
     const body = new URLSearchParams(new FormData(form));
+    const errors = [];
+    for (const input of form.querySelectorAll('input')) {
+      const value = input.value.trim();
+      let error = '';
+      if (input.name === 'phone') {
+        const phone = value.replace(/[\s()-]/g,'').replace(/^(?:00|\+)?9720?/,'0');
+        if (!/^0?5\d{8}$/.test(phone)) error = 'יש להזין מספר נייד ישראלי תקין.';
+      } else if (!/^[\p{L}][\p{L}\p{M} '"׳״־-]{0,59}$/u.test(value)) {
+        const field = input.name === 'mother' ? 'שם אמך' : 'שמך הפרטי';
+        error = field + ' – יש להזין שם ללא ספרות או סימנים מיוחדים.';
+      }
+      if (error) {
+        input.setAttribute('aria-invalid', 'true');
+        errors.push(error);
+      } else input.removeAttribute('aria-invalid');
+    }
+    if (errors.length) {
+      output.textContent = errors.join('\n');
+      form.querySelector('[aria-invalid]').focus();
+      return;
+    }
     body.set('action',form.id);
     button.disabled = true;
     for (const input of form.querySelectorAll('input')) input.readOnly = true;
