@@ -206,7 +206,12 @@ l0 10 5 4 c17 16 31 22 46 22 4 0 8 0 8 -1z m-102 -19 c10 -2 18 -6 21 -8 2
     <section id="reveal" class="panel" hidden aria-labelledby="reveal-title">
       <h2 id="reveal-title" tabindex="-1">השיבוץ שלך לתפילה</h2>
       <div class="ornament" aria-hidden="true">
-        <svg width="22" height="20" viewBox="0 0 22 20" aria-hidden="true"><circle cx="11" cy="10" r="9" fill="currentColor"/></svg>
+        <svg width="22" height="20" viewBox="-11 -10 22 20" aria-hidden="true" fill="currentColor">
+          <path id="petal" d="M0 0C-5-4-3-9.5 0-9.5S5-4 0 0Z"/>
+          <use href="#petal" transform="rotate(60)"/><use href="#petal" transform="rotate(120)"/>
+          <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(240)"/>
+          <use href="#petal" transform="rotate(300)"/><circle r="2.2" fill="#fff8fa"/>
+        </svg>
       </div>
       <div id="names"></div>
       <button type="button" id="back">חזרה לבדיקת השיבוץ</button>
