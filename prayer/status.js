@@ -2,9 +2,10 @@
 const statusUrl = 'https://script.google.com/macros/s/AKfycbw-k6oApS82m7ktpQAmk8AMOZuPOdbrKNrA35pD-2hWc4J53lAOt17YzDfENFjzn24_/exec';
 const panel = document.querySelector('[role=status]');
 const registration = document.querySelector('#register');
-function showRegistration(open) {
-  panel.hidden = true;
-  document.querySelector('#lookup').hidden = open;
+function showRegistration(open, visible) {
+  panel.hidden = open || visible;
+  panel.textContent = "ההרשמה נסגרה. השיבוצים עדיין לא פורסמו.";
+  document.querySelector('#lookup').hidden = !visible;
   registration.hidden = !open;
 }
 async function request(body) {
@@ -17,7 +18,7 @@ async function request(body) {
 }
 request().then(data => {
   if (typeof data.open !== 'boolean') throw Error();
-  showRegistration(data.open);
+  showRegistration(data.open, data.visible === true);
 }).catch(() => {
   panel.textContent = 'לא ניתן לבדוק את מצב ההרשמה. נסי לרענן את הדף.';
 });
@@ -44,7 +45,7 @@ for (const form of document.forms) {
     button.setAttribute('aria-busy', 'true');
     try {
       const data = await request(body);
-      if (data.status === 'closed') return showRegistration(false);
+      if (data.status === "closed" || data.status === "hidden") return location.reload();
       if (data.status === 'saved') form.reset();
       output.textContent = data.status === 'matched'
         ? 'השיבוץ שלך לתפילה\n' + data.names.join('\n')
