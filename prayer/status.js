@@ -32,8 +32,37 @@ const messages = {
   error:'לא ניתן להשלים את הבקשה כרגע. נסי שוב בעוד רגע.'
 };
 const invite = document.querySelector(".group-invite");
+const invitationText = invite.querySelector('p').textContent;
 const correctPhone = document.querySelector("#correct-phone");
-function showInvite(status) {
+async function loadGroupLink() {
+  try {
+    const response = await fetch('whatsapp.txt', {cache:'no-store', signal:AbortSignal.timeout(5000)});
+    if (!response.ok) return null;
+    const url = new URL((await response.text()).trim());
+    if (url.origin === 'https://chat.whatsapp.com' && !url.username && !url.password &&
+        /^\/[A-Za-z0-9_-]+\/?$/.test(url.pathname)) return url.href;
+  } catch {
+    // Registration remains successful even if the invitation is unavailable.
+  }
+  return null;
+}
+async function showInvite(status, link) {
+  const button = invite.querySelector('a');
+  const image = invite.querySelector('img');
+  const caption = invite.querySelector('small');
+  const description = invite.querySelector('p');
+  description.textContent = link ? invitationText : 'הקישור לקבוצה אינו זמין כרגע. נסי שוב מאוחר יותר.';
+  button.hidden = !link;
+  image.hidden = caption.hidden = true;
+  if (link) {
+    button.href = link;
+    try {
+      image.src = await QRCode.toDataURL(link, {scale: 8, margin: 4});
+      image.hidden = caption.hidden = false;
+    } catch {
+      // The join button works independently of QR generation.
+    }
+  }
   if (status === "saved") registration.reset();
   registration.hidden = true;
   correctPhone.hidden = status !== "duplicate";
@@ -105,9 +134,10 @@ for (const form of document.forms) {
     output.textContent = '';
     button.setAttribute('aria-busy', 'true');
     try {
+      const groupLink = form === registration && loadGroupLink();
       const data = await request(body);
       if (data.status === "closed" || data.status === "hidden") return location.reload();
-      if (data.status === 'saved' || data.status === 'duplicate') return showInvite(data.status);
+      if (data.status === 'saved' || data.status === 'duplicate') return await showInvite(data.status, await groupLink);
       if (data.status === 'matched') return showMatch(form, data.names);
       output.textContent = messages[data.status] || messages.error;
     } catch {
