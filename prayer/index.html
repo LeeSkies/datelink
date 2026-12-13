@@ -54,9 +54,9 @@
         #names{animation:appear .65s ease-out}
         @keyframes appear{from{opacity:0;transform:translateY(10px)}}
       }
-      .group-invite{grid-column:1/-1;grid-row:3;justify-self:center;text-align:center;
-        background:#ffffffed;border-radius:18px;box-shadow:var(--shadow);
-        padding:22px 20px;margin-bottom:32px;width:min(100%,440px)}
+      .group-invite{text-align:center}
+      .group-invite h2{font-size:24px;color:#894457;outline:none;margin-bottom:10px}
+      #correct-phone{background:none;border:0;font:inherit;text-decoration:underline;color:var(--accent-dark);cursor:pointer}
       .group-invite p{margin:0 0 14px;text-wrap:balance;line-height:1.55;color:var(--accent-dark)}
       .group-invite a{display:inline-flex;align-items:center;gap:9px;background:#11664f;
         color:white;text-decoration:none;border-radius:12px;padding:11px 24px;font-weight:500}
@@ -227,8 +227,9 @@ l0 10 5 4 c17 16 31 22 46 22 4 0 8 0 8 -1z m-102 -19 c10 -2 18 -6 21 -8 2
       <div id="names"></div>
       <button type="button" id="back">חזרה לבדיקת השיבוץ</button>
     </section>
-    <aside class="group-invite">
-      <p>למעקב אחר המיזם ולקבלת התראות, הצטרפי לקבוצת הוואטסאפ שלנו</p>
+    <section hidden class="panel group-invite" aria-labelledby="invite-title">
+      <h2 tabindex="-1" id="invite-title"></h2>
+      <p>הצטרפי לקבוצת הוואטסאפ כדי לקבל הודעה כשיגיע הזמן לחזור לכאן ולבדוק את השיבוץ שלך.</p>
       <a href="https://chat.whatsapp.com/CbU4XcZcJMA5pKnE88YTgD?s=cl&amp;p=i&amp;iam=2" target="_blank" rel="noopener noreferrer">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
           <path d="M3 21l1.5-5A9.5 9.5 0 1 1 8 19.5Z"/>
@@ -238,9 +239,10 @@ l0 10 5 4 c17 16 31 22 46 22 4 0 8 0 8 -1z m-102 -19 c10 -2 18 -6 21 -8 2
       </a>
       <small>או סרקי את הקוד</small>
       <img src="group.png" width="147" height="147" alt="קוד QR להצטרפות לקבוצת הוואטסאפ">
-    </aside>
+      <button id="correct-phone" hidden type="button">לתיקון מספר הטלפון</button>
+    </section>
     </div>
   </main>
-  <script src="status.js?v=7"></script>
+  <script src="status.js?v=8"></script>
 </body>
 </html>

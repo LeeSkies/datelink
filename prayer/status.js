@@ -17,19 +17,35 @@ async function request(body) {
   return response.json();
 }
 request().then(data => {
-  if (!reveal.hidden) return;
+  if (!reveal.hidden || !invite.hidden) return;
   if (typeof data.open !== 'boolean') throw Error();
   showRegistration(data.open, data.visible === true);
 }).catch(() => {
   panel.textContent = 'לא ניתן לבדוק את מצב ההרשמה. נסי לרענן את הדף.';
 });
 const messages = {
-  saved:'נרשמת בהצלחה! חזרי לכאן לאחר סגירת ההרשמה והזיני את מספר הטלפון שלך לבדיקת השיבוץ.',
-  duplicate:'המספר כבר רשום. תוכלי לבדוק את השיבוץ לאחר סגירת ההרשמה.',
+  saved:'נרשמת בהצלחה!',
+  duplicate:'המספר כבר רשום',
   missing:'לא נמצאה הרשמה למספר הזה. בדקי שהמספר נכון.',
   pending:'נרשמת בהצלחה. השיבוץ עדיין לא מוכן.',
   invalid:'בדקי את הפרטים ונסי שוב.',
   error:'לא ניתן להשלים את הבקשה כרגע. נסי שוב בעוד רגע.'
+};
+const invite = document.querySelector(".group-invite");
+const correctPhone = document.querySelector("#correct-phone");
+function showInvite(status) {
+  if (status === "saved") registration.reset();
+  registration.hidden = true;
+  correctPhone.hidden = status !== "duplicate";
+  const title = document.querySelector("#invite-title");
+  title.textContent = messages[status];
+  invite.hidden = false;
+  title.focus();
+}
+correctPhone.onclick = () => {
+  invite.hidden = true;
+  registration.hidden = false;
+  registration.elements.phone.select();
 };
 const reveal = document.querySelector('#reveal');
 const names = document.querySelector('#names');
@@ -91,7 +107,7 @@ for (const form of document.forms) {
     try {
       const data = await request(body);
       if (data.status === "closed" || data.status === "hidden") return location.reload();
-      if (data.status === 'saved') form.reset();
+      if (data.status === 'saved' || data.status === 'duplicate') return showInvite(data.status);
       if (data.status === 'matched') return showMatch(form, data.names);
       output.textContent = messages[data.status] || messages.error;
     } catch {
