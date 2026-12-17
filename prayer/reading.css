@@ -1,0 +1,28 @@
+@font-face{font-family:Frank;src:url(FrankRuhlLibre.ttf) format('truetype');font-display:swap}
+.prayer-layout:has(#reading:not([hidden])){grid-template-rows:auto auto 1fr}
+.prayer-layout:has(#reading:not([hidden])) .girl{grid-row:3}
+.prayer-layout #reading.panel{grid-area:2 / 1 / 3 / -1;margin-top:18px;color:#203957}
+.reading-head{display:flex;align-items:center;gap:6px;border-bottom:1px solid #efd6dc;padding-bottom:15px}
+#reading h2{margin:0;margin-inline-end:auto;font-size:17px}
+#reading button,#gloss button{cursor:pointer;color:inherit;background:none;border:0;font:inherit;padding:0}
+#reading .reading-head button{border:1px solid #ead1d8;border-radius:50%;height:38px;width:38px;flex:none;color:#894457}
+#reading button:disabled{opacity:.4;cursor:default}
+#chapters{text-align:center;margin-top:22px}
+#chapters h3{font-weight:500;color:#92475d;font-size:19px;margin:0 0 12px}
+#chapters p,#gloss p,#gloss h2{font:400 var(--reading-size,24px)/1.85 Frank,serif;margin:0;text-align:start}
+#chapters small{font:400 13px Rubik,sans-serif;color:#926578}
+#reading #chapters button{text-decoration:underline dashed #3874aa 1.5px;text-underline-offset:.24em;display:inline}
+#chapters article+article:before{content:'';display:block;background:#e7b6c2;height:1px;width:84px;margin:28px auto}
+#reading footer{border-top:1px solid #efd6dc;margin-top:24px;padding-top:14px;font-size:12px;color:#58677b;text-align:center;line-height:1.7}
+#reading a{color:inherit}
+#gloss{border:0;border-radius:20px;padding:28px;width:min(420px,90vw);color:#203957}
+#gloss::backdrop{background:#12264166}
+#gloss button{float:left;font-size:28px;width:40px;height:40px}
+#gloss h2{font-size:30px;color:#92475d}
+#gloss p{font-size:22px;line-height:1.55;margin:8px 0 18px}
+#gloss small{color:#795767}
+body:has(#gloss[open]){overflow:hidden}
+@media(max-width:640px){
+  #gloss{margin:auto 0 0;width:100%;max-width:100%;border-radius:22px 22px 0 0;padding:18px 24px calc(26px + env(safe-area-inset-bottom))}
+  #gloss:before{content:'';display:block;width:42px;height:4px;background:#e7c3cd;margin:0 auto 14px;border-radius:4px}
+}

@@ -78,7 +78,7 @@ correctPhone.onclick = () => {
 };
 const reveal = document.querySelector('#reveal');
 const names = document.querySelector('#names');
-function showMatch(form, partners) {
+function showMatch(form, partners, psalms) {
   names.replaceChildren(...partners.map(name => {
     const line = document.createElement('p');
     line.textContent = name;
@@ -88,8 +88,10 @@ function showMatch(form, partners) {
   form.hidden = true;
   reveal.hidden = false;
   document.querySelector('#reveal-title').focus();
+  if (psalms) showReadings(psalms);
 }
 document.querySelector('#back').onclick = () => {
+  hideReadings();
   names.replaceChildren();
   reveal.hidden = true;
   const lookup = document.querySelector('#lookup');
@@ -137,7 +139,7 @@ for (const form of document.forms) {
       const data = await request(body);
       if (data.status === "closed" || data.status === "hidden") return location.reload();
       if (data.status === 'saved' || data.status === 'duplicate') return await showInvite(data.status, groupLink);
-      if (data.status === 'matched') return showMatch(form, data.names);
+      if (data.status === 'matched') return showMatch(form, data.names, data.psalms);
       output.textContent = messages[data.status] || messages.error;
     } catch {
       output.textContent = messages.error;

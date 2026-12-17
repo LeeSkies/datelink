@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>מיזם שידוכים — תפילה משותפת</title>
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="reading.css">
 </head>
 <body>
   <div class="bg"></div>
@@ -227,6 +228,22 @@ l0 10 5 4 c17 16 31 22 46 22 4 0 8 0 8 -1z m-102 -19 c10 -2 18 -6 21 -8 2
       <div id="names"></div>
       <button type="button" id="back">חזרה לבדיקת השיבוץ</button>
     </section>
+    <section id="reading" class="panel" hidden aria-labelledby="reading-title">
+      <div class="reading-head">
+        <h2 id="reading-title">פרקי התהילים שלך</h2>
+        <button id="smaller" aria-label="הקטנת הכתב">א−</button>
+        <button id="larger" aria-label="הגדלת הכתב">א+</button>
+      </div>
+      <div id="chapters" aria-live="polite"></div>
+      <footer>מתוך <a href="https://www.sefaria.org/Psalms" target="_blank" rel="noopener">ספריא</a> · מקרא על פי המסורה, ללא טעמי המקרא
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" dir="ltr">CC BY-SA</a>
+        <br>ביאורי מילים מתוך מצודת ציון</footer>
+    </section>
+    <dialog id="gloss" aria-labelledby="gloss-word">
+      <button aria-label="סגירה" autofocus>×</button>
+      <h2 id="gloss-word"></h2>
+      <p></p><small></small>
+    </dialog>
     <section hidden class="panel group-invite" aria-labelledby="invite-title">
       <h2 tabindex="-1" id="invite-title"></h2>
       <p>הצטרפי לקבוצת הווצאפ כדי לקבל את שם הבחורה שתתפללי עליה</p>
@@ -244,6 +261,7 @@ l0 10 5 4 c17 16 31 22 46 22 4 0 8 0 8 -1z m-102 -19 c10 -2 18 -6 21 -8 2
     </div>
   </main>
   <script src="qrcode.min.js"></script>
-  <script src="status.js?v=10"></script>
+  <script src="reading.js"></script>
+  <script src="status.js?v=11"></script>
 </body>
 </html>
