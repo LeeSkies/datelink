@@ -11,7 +11,9 @@
 #chapters h3{font-weight:500;color:#92475d;font-size:19px;margin:0 0 12px}
 #chapters p,#gloss p,#gloss h2{font:400 var(--reading-size,24px)/1.85 Frank,serif;margin:0;text-align:start}
 #chapters small{font:400 13px Rubik,sans-serif;color:#926578}
-#reading #chapters button{text-decoration:underline dashed #3874aa 1.5px;text-underline-offset:.24em;display:inline}
+#reading #chapters article button{display:inline;color:#174f82;background:#eaf4ff;border-radius:.22em;line-height:1.42;vertical-align:baseline}
+#reading #chapters article button:is(:hover,:focus-visible){background:#d9ecff}
+#reading #chapters article button:active{background:#c4e1ff}
 #chapters article+article:before{content:'';display:block;background:#e7b6c2;height:1px;width:84px;margin:28px auto}
 #reading footer{border-top:1px solid #efd6dc;margin-top:24px;padding-top:14px;font-size:12px;color:#58677b;text-align:center;line-height:1.7}
 #reading a{color:inherit}
